@@ -24,6 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordFocus = FocusNode();
 
   bool _obscurePassword = true;
+  String? _loginError;
 
   @override
   void dispose() {
@@ -40,6 +41,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
+
+    setState(() => _loginError = null);
 
     final authProvider =
     Provider.of<AuthProvider>(context, listen: false);
@@ -59,7 +62,8 @@ class _LoginScreenState extends State<LoginScreen> {
             (route) => false,
       );
     } else {
-      _showError(authProvider.errorMessage ?? 'Login failed');
+      _loginError = authProvider.errorMessage ?? 'Login failed';
+      _showError(_loginError!);
     }
   }
 
@@ -485,6 +489,35 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Widget _buildLoginError() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline, size: 18, color: AppColors.error),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              _loginError!,
+              style: TextStyle(
+                color: AppColors.error,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildForgotPassword() {
     return Align(
       alignment: Alignment.centerRight,
@@ -603,6 +636,11 @@ class _LoginScreenState extends State<LoginScreen> {
             SizedBox(height: gap),
 
             _buildPasswordField(),
+
+            if (_loginError != null) ...[
+              const SizedBox(height: 10),
+              _buildLoginError(),
+            ],
 
             _buildForgotPassword(),
 

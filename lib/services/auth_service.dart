@@ -172,6 +172,7 @@ class AuthService {
       case 'user-not-found':
         return 'No account found with this email.';
       case 'wrong-password':
+        return 'Wrong password. Please try again.';
       case 'invalid-credential':
       case 'INVALID_LOGIN_CREDENTIALS':
         return 'Incorrect email or password. Please try again.';
