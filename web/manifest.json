@@ -1,12 +1,11 @@
 {
-    "name": "campus_connect",
-    "short_name": "campus_connect",
+    "name": "CampusConnect",
+    "short_name": "CampusConnect",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "description": "University event discovery, registration and certificates.",
     "prefer_related_applications": false,
     "icons": [
         {
