@@ -5,7 +5,12 @@ import 'package:google_sign_in/google_sign_in.dart';
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  // Built on first use, never at startup. On web the plugin initialises
+  // eagerly in its constructor and throws when no `google-signin-client_id`
+  // is configured, which used to crash the app before the first frame.
+  GoogleSignIn? _googleSignInInstance;
+  GoogleSignIn get _googleSignIn =>
+      _googleSignInInstance ??= GoogleSignIn();
 
   // Current user
   User? get currentUser => _auth.currentUser;

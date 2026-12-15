@@ -28,6 +28,11 @@ class AuthProvider extends ChangeNotifier {
       _userData = await _authService.getUserData();
     }
 
+    // Callers (the web root's initState, the splash screen) run this while the
+    // widget tree is mid-build, and the signed-out path never awaits, so
+    // notifying here would fire during build and throw. Yield first.
+    await Future<void>.microtask(() {});
+
     notifyListeners();
   }
 
