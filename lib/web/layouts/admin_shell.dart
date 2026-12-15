@@ -8,6 +8,7 @@ import '../screens/admin/announcements_screen.dart';
 import '../screens/admin/dashboard_screen.dart';
 import '../screens/admin/events_screen.dart';
 import '../screens/admin/users_screen.dart';
+import '../screens/shared/download_app_screen.dart';
 import '../theme/admin_theme.dart';
 import '../widgets/admin_dialogs.dart';
 
@@ -66,6 +67,11 @@ class _AdminShellState extends State<AdminShell> {
         icon: Icons.analytics_outlined,
         label: 'Analytics',
         screen: AdminAnalyticsScreen(),
+      ),
+      _AdminNavItem(
+        icon: Icons.android,
+        label: 'Get the App',
+        screen: DownloadAppScreen(),
       ),
     ];
 

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../services/auth_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
+  StreamSubscription<User?>? _authStateSubscription;
 
   // State variables
   User? _user;
@@ -27,6 +30,16 @@ class AuthProvider extends ChangeNotifier {
     if (_user != null) {
       _userData = await _authService.getUserData();
     }
+
+    // Keep state in sync if the session changes outside this provider
+    // (token expiry, sign-out from another screen, account deletion).
+    _authStateSubscription ??= FirebaseAuth.instance.authStateChanges().listen(
+      (user) async {
+        _user = user;
+        _userData = user == null ? null : await _authService.getUserData();
+        notifyListeners();
+      },
+    );
 
     // Callers (the web root's initState, the splash screen) run this while the
     // widget tree is mid-build, and the signed-out path never awaits, so
@@ -169,5 +182,11 @@ class AuthProvider extends ChangeNotifier {
   void _setLoading(bool value) {
     _isLoading = value;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _authStateSubscription?.cancel();
+    super.dispose();
   }
 }

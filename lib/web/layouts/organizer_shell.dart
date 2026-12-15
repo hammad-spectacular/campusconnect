@@ -6,6 +6,7 @@ import '../providers/organizer_provider.dart';
 import '../screens/organizer/organizer_event_form.dart';
 import '../screens/organizer/organizer_events_screen.dart';
 import '../screens/organizer/organizer_overview_screen.dart';
+import '../screens/shared/download_app_screen.dart';
 import '../theme/admin_theme.dart';
 import '../widgets/admin_dialogs.dart';
 
@@ -44,6 +45,11 @@ class _OrganizerShellState extends State<OrganizerShell> {
       icon: Icons.event_outlined,
       label: 'My Events',
       screen: OrganizerEventsScreen(),
+    ),
+    _OrganizerNavItem(
+      icon: Icons.android,
+      label: 'Get the App',
+      screen: DownloadAppScreen(),
     ),
   ];
 

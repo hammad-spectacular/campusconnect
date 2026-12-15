@@ -19,11 +19,13 @@ class _SignupScreenState extends State<SignupScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   final _studentIdController = TextEditingController();
 
   final _nameFocus = FocusNode();
   final _emailFocus = FocusNode();
   final _passwordFocus = FocusNode();
+  final _confirmPasswordFocus = FocusNode();
   final _studentIdFocus = FocusNode();
 
   bool _obscurePassword = true;
@@ -44,11 +46,13 @@ class _SignupScreenState extends State<SignupScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _studentIdController.dispose();
 
     _nameFocus.dispose();
     _emailFocus.dispose();
     _passwordFocus.dispose();
+    _confirmPasswordFocus.dispose();
     _studentIdFocus.dispose();
 
     super.dispose();
@@ -241,7 +245,7 @@ class _SignupScreenState extends State<SignupScreen> {
             ),
           ),
           onFieldSubmitted: (_) {
-            _studentIdFocus.requestFocus();
+            _confirmPasswordFocus.requestFocus();
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
@@ -250,6 +254,41 @@ class _SignupScreenState extends State<SignupScreen> {
 
             if (value.length < 6) {
               return 'Password must contain at least 6 characters';
+            }
+
+            return null;
+          },
+        ),
+
+        const SizedBox(height: 16),
+
+        TextFormField(
+          controller: _confirmPasswordController,
+          focusNode: _confirmPasswordFocus,
+          enabled: true,
+          readOnly: false,
+          obscureText: _obscurePassword,
+          keyboardType: TextInputType.visiblePassword,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.newPassword],
+          enableSuggestions: false,
+          autocorrect: false,
+          style: const TextStyle(fontSize: 14),
+          decoration: _decoration(
+            label: 'Confirm Password',
+            hint: 'Re-enter your password',
+            icon: Icons.lock_outline,
+          ),
+          onFieldSubmitted: (_) {
+            _studentIdFocus.requestFocus();
+          },
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Please confirm your password';
+            }
+
+            if (value != _passwordController.text) {
+              return 'Passwords do not match';
             }
 
             return null;

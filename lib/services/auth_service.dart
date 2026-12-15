@@ -32,19 +32,28 @@ class AuthService {
       );
 
       // Create user document in Firestore
-      await _firestore.collection('users').doc(result.user!.uid).set({
-        'uid': result.user!.uid,
-        'name': name.trim(),
-        'email': email.trim(),
-        'role': role,
-        'studentId': studentId ?? '',
-        'department': department ?? '',
-        'profileImage': '',
-        'fcmToken': '',
-        'isActive': true,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      try {
+        await _firestore.collection('users').doc(result.user!.uid).set({
+          'uid': result.user!.uid,
+          'name': name.trim(),
+          'email': email.trim(),
+          'role': role,
+          'studentId': studentId ?? '',
+          'department': department ?? '',
+          'profileImage': '',
+          'fcmToken': '',
+          'isActive': true,
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      } catch (_) {
+        // Roll back the auth account so a failed profile write cannot leave
+        // an orphaned login with no user document behind.
+        try {
+          await result.user!.delete();
+        } catch (_) {}
+        rethrow;
+      }
 
       return null; // Success
     } on FirebaseAuthException catch (e) {

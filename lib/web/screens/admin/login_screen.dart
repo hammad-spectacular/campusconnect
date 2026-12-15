@@ -217,11 +217,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 prefixIcon:
                                     Icon(Icons.email_outlined, size: 18),
                               ),
-                              validator: (value) => (value == null ||
-                                      value.trim().isEmpty ||
-                                      !value.contains('@'))
-                                  ? 'Enter a valid email address'
-                                  : null,
+                              validator: (value) {
+                                final email = value?.trim() ?? '';
+                                if (email.isEmpty) {
+                                  return 'Enter your email address';
+                                }
+                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                    .hasMatch(email)) {
+                                  return 'Enter a valid email address';
+                                }
+                                return null;
+                              },
                             ),
                             const SizedBox(height: 16),
                             TextFormField(
