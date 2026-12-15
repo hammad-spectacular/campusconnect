@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../models/event_model.dart';
 import '../../providers/admin_provider.dart';
 import '../../theme/admin_theme.dart';
+import '../../widgets/admin_dialogs.dart';
 import '../../widgets/admin_empty_state.dart';
 import '../../widgets/admin_error_banner.dart';
 import '../../widgets/admin_panel.dart';
@@ -30,6 +31,35 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _moderate(EventModel event, {required bool approve}) async {
+    final admin = context.read<AdminProvider>();
+    final result = await showAdminConfirmDialog(
+      context: context,
+      title: approve ? 'Approve event?' : 'Reject event?',
+      message: approve
+          ? '"${event.title}" will be visible to students and registration '
+              'will open according to its schedule.'
+          : '"${event.title}" will be marked as rejected. The organizer can '
+              'see the reason you provide.',
+      confirmLabel: approve ? 'Approve' : 'Reject event',
+      destructive: !approve,
+      askForReason: !approve,
+    );
+    if (result?.confirmed != true || !mounted) return;
+
+    final error = approve
+        ? await admin.approveEvent(event.eventId)
+        : await admin.rejectEvent(event.eventId, result!.reason);
+    if (!mounted) return;
+    if (error == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(approve ? 'Event approved' : 'Event rejected'),
+        ),
+      );
+    }
   }
 
   @override
@@ -202,6 +232,8 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
                                     eventId: event.eventId),
                               ));
                             },
+                            onApprove: () => _moderate(event, approve: true),
+                            onReject: () => _moderate(event, approve: false),
                           ),
                       ],
                     ),
@@ -259,8 +291,15 @@ class _StatusCount extends StatelessWidget {
 class _EventRow extends StatelessWidget {
   final EventModel event;
   final VoidCallback onOpen;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
 
-  const _EventRow({required this.event, required this.onOpen});
+  const _EventRow({
+    required this.event,
+    required this.onOpen,
+    required this.onApprove,
+    required this.onReject,
+  });
 
   Color get _accent {
     switch (event.status) {
@@ -327,10 +366,67 @@ class _EventRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             AdminStatusBadge.event(event.status),
-            const SizedBox(width: 12),
+            if (event.status == 'pending') ...[
+              const SizedBox(width: 10),
+              _RowAction(
+                label: 'Reject',
+                color: AdminColors.danger,
+                filled: false,
+                onTap: onReject,
+              ),
+              const SizedBox(width: 6),
+              _RowAction(
+                label: 'Approve',
+                color: AdminColors.green,
+                filled: true,
+                onTap: onApprove,
+              ),
+            ],
+            const SizedBox(width: 8),
             const Icon(Icons.chevron_right,
                 size: 18, color: AdminColors.textMuted),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RowAction extends StatelessWidget {
+  final String label;
+  final Color color;
+  final bool filled;
+  final VoidCallback onTap;
+
+  const _RowAction({
+    required this.label,
+    required this.color,
+    required this.filled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: filled ? color : Colors.transparent,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: color),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: filled ? Colors.white : color,
+            ),
+          ),
         ),
       ),
     );
