@@ -70,38 +70,35 @@ class OrganizerOverviewScreen extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(AdminRadii.large),
           ),
-          child: Row(
-            children: [
-              const Icon(Icons.campaign_outlined,
-                  color: Colors.white, size: 30),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome${auth.getUserName().isEmpty ? '' : ', ${auth.getUserName()}'}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 460;
+              final icon = const Icon(Icons.campaign_outlined,
+                  color: Colors.white, size: 30);
+              final text = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Welcome${auth.getUserName().isEmpty ? '' : ', ${auth.getUserName()}'}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Create an event and it goes to the administrator for '
-                      'approval before students can see it.',
-                      style: TextStyle(
-                        color: Color(0xFFCBD5E1),
-                        fontSize: 12,
-                        height: 1.5,
-                      ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Create an event and it goes to the administrator for '
+                    'approval before students can see it.',
+                    style: TextStyle(
+                      color: Color(0xFFCBD5E1),
+                      fontSize: 12,
+                      height: 1.5,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              FilledButton.icon(
+                  ),
+                ],
+              );
+              final button = FilledButton.icon(
                 onPressed: () async {
                   final created = await showOrganizerEventForm(context);
                   if (created && context.mounted) {
@@ -119,8 +116,33 @@ class OrganizerOverviewScreen extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('New event'),
-              ),
-            ],
+              );
+              if (compact) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        icon,
+                        const SizedBox(width: 14),
+                        Expanded(child: text),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(width: double.infinity, child: button),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  icon,
+                  const SizedBox(width: 16),
+                  Expanded(child: text),
+                  const SizedBox(width: 12),
+                  button,
+                ],
+              );
+            },
           ),
         ),
         const SizedBox(height: 22),

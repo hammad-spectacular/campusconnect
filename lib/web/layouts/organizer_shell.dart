@@ -426,9 +426,10 @@ class _OrganizerTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 640;
     return Container(
       height: 66,
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 22),
       decoration: const BoxDecoration(
         color: AdminColors.surface,
         border: Border(bottom: BorderSide(color: AdminColors.border)),
@@ -440,51 +441,62 @@ class _OrganizerTopBar extends StatelessWidget {
               onPressed: onMenu,
               icon: const Icon(Icons.menu_rounded, color: AdminColors.navy),
             ),
-          RichText(
-            text: TextSpan(
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: AdminColors.textMuted,
-              ),
-              children: [
-                const TextSpan(text: 'Organizer'),
-                const TextSpan(text: '  /  '),
-                TextSpan(
-                  text: title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AdminColors.navy,
-                  ),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: AdminColors.textMuted,
                 ),
-              ],
+                children: [
+                  if (!compact) const TextSpan(text: 'Organizer  /  '),
+                  TextSpan(
+                    text: title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AdminColors.navy,
+                    ),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          const Spacer(),
-          FilledButton.icon(
-            onPressed: onCreate,
-            style: FilledButton.styleFrom(
-              backgroundColor: AdminColors.blue,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          if (compact)
+            IconButton(
+              onPressed: onCreate,
+              tooltip: 'New event',
+              icon: const Icon(Icons.add_circle_outline_rounded,
+                  size: 22, color: AdminColors.blue),
+            )
+          else
+            FilledButton.icon(
+              onPressed: onCreate,
+              style: FilledButton.styleFrom(
+                backgroundColor: AdminColors.blue,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              ),
+              icon: const Icon(Icons.add_rounded, size: 17),
+              label: const Text('New event',
+                  style: TextStyle(fontSize: 12.5)),
             ),
-            icon: const Icon(Icons.add_rounded, size: 17),
-            label: const Text('New event',
-                style: TextStyle(fontSize: 12.5)),
-          ),
-          const SizedBox(width: 6),
           IconButton(
             onPressed: () async => onRefresh(),
             tooltip: 'Refresh data',
             icon: const Icon(Icons.refresh_rounded,
                 size: 20, color: AdminColors.textSecondary),
           ),
-          const SizedBox(width: 6),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: EdgeInsets.symmetric(
+                horizontal: compact ? 6 : 10, vertical: 6),
             decoration: BoxDecoration(
               color: AdminColors.pinkSoft,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
                   radius: 13,
@@ -499,20 +511,22 @@ class _OrganizerTopBar extends StatelessWidget {
                         fontWeight: FontWeight.w700),
                   ),
                 ),
-                const SizedBox(width: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 140),
-                  child: Text(
-                    userName.isEmpty ? 'Organizer' : userName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AdminColors.navy,
+                if (!compact) ...[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: Text(
+                      userName.isEmpty ? 'Organizer' : userName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AdminColors.navy,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
