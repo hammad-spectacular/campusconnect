@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../providers/auth_provider.dart';
 import '../../theme/admin_theme.dart';
+import '../shared/download_app_screen.dart';
 
 /// Sign-in screen used only on web. Uses the existing AuthProvider / AuthService.
 class AdminLoginScreen extends StatefulWidget {
@@ -283,6 +284,29 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                               ),
                             ),
                             const SizedBox(height: 24),
+                            Center(
+                              child: TextButton.icon(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const DownloadAppScreen(),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.android,
+                                    size: 17,
+                                    color: AdminColors.blue),
+                                label: const Text(
+                                  'Get the CampusConnect app',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: AdminColors.blue,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
                             const _SignInHelp(),
                           ],
                         ),

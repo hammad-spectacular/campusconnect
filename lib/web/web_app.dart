@@ -7,6 +7,7 @@ import 'layouts/organizer_shell.dart';
 import 'providers/admin_provider.dart';
 import 'providers/organizer_provider.dart';
 import 'screens/admin/login_screen.dart';
+import 'screens/shared/download_app_screen.dart';
 import 'theme/admin_theme.dart';
 
 /// Web-only root. Mobile keeps using SplashScreen in main.dart.
@@ -137,6 +138,22 @@ class _WebAccessDenied extends StatelessWidget {
                         color: Color(0xFF64748B)),
                   ),
                   const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const DownloadAppScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.android, size: 18),
+                      label: const Text('Get the mobile app'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
                     height: 44,
